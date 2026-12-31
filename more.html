@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}More · FX Journal{% endblock %}
+{% block content %}
+<h1>More</h1>
+<div class="card">
+  <p class="muted">Signed in as <strong>{{ g.user.email }}</strong></p>
+  <a class="btn ghost" href="{{ url_for('export_csv') }}">Export all trades (CSV)</a>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn ghost danger">Log out</button>
+  </form>
+</div>
+{% endblock %}

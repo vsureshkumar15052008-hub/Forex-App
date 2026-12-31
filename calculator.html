@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Calculator · FX Journal{% endblock %}
+{% block content %}
+<h1>Risk calculator</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="two">
+    <label>Balance ($) <input name="balance" value="{{ v.balance }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Risk % <input name="risk" value="{{ v.risk }}" type="number" step="any" inputmode="decimal" required></label>
+  </div>
+  <label>Pair
+    <select name="pair">{% for p in pairs %}<option {{ 'selected' if v.pair == p }}>{{ p }}</option>{% endfor %}</select></label>
+  <div class="two">
+    <label>Entry <input name="entry" value="{{ v.entry }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Stop loss <input name="stop_loss" value="{{ v.stop_loss }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Take profit (optional) <input name="take_profit" value="{{ v.take_profit }}" type="number" step="any" inputmode="decimal"></label>
+    <label>Pip value, 1 lot ($) <input name="pip_value" value="{{ v.pip_value }}" type="number" step="any" inputmode="decimal"></label>
+  </div>
+  <p class="muted small">Pip value is automatic for USD pairs and gold. For other pairs (JPY, CAD, CHF, crosses) type it. Your broker's platform shows it.</p>
+  <button class="btn">Calculate</button>
+</form>
+
+{% if r %}
+<div class="card result">
+  <div class="big-lot">{{ '%.2f'|format(r.lots) }} <small>lots</small></div>
+  {% if r.warning %}<div class="flash error">{{ r.warning }}</div>{% endif %}
+  <div class="row"><span>Amount at risk</span><b class="loss">${{ '%.2f'|format(r.risk_amount) }}</b></div>
+  <div class="row"><span>Stop loss</span><b>{{ r.sl_pips }} pips</b></div>
+  <div class="row"><span>Pip value used (1 lot)</span><b>${{ r.pip_value }}</b></div>
+  {% if r.rr is not none %}
+    <div class="row"><span>Profit at take profit</span><b class="profit">${{ '%.2f'|format(r.profit_at_tp) }}</b></div>
+    <div class="row"><span>Risk : reward</span><b class="cyan">1 : {{ r.rr }}</b></div>
+    <div class="row"><span>Account gain</span><b class="violet">{{ r.gain_pct }}%</b></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

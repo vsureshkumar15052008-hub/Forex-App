@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Trades · FX Journal{% endblock %}
+{% block content %}
+<h1>Trades</h1>
+
+{# Filters use GET, so the filtered page has its own link you can bookmark #}
+<form method="get" class="card filters">
+  <select name="pair"><option value="">All pairs</option>
+    {% for p in pairs %}<option {{ 'selected' if f.pair == p }}>{{ p }}</option>{% endfor %}</select>
+  <select name="setup"><option value="">All setups</option>
+    {% for s in setups %}<option {{ 'selected' if f.setup == s }}>{{ s }}</option>{% endfor %}</select>
+  <input type="date" name="date_from" value="{{ f.date_from }}" aria-label="From date">
+  <input type="date" name="date_to" value="{{ f.date_to }}" aria-label="To date">
+  <button class="btn small">Filter</button>
+</form>
+
+{% for t in trades %}
+<article class="trade">
+  <div class="top">
+    <div><b>{{ t.pair }}</b> <span class="tag {{ t.side }}">{{ t.side }}</span>
+      <span class="muted">{{ t.trade_date }}</span></div>
+    <b class="{{ 'profit' if t.profit_loss > 0 else 'loss' if t.profit_loss < 0 }}">{{ '%+.2f'|format(t.profit_loss) }}</b>
+  </div>
+  <div class="meta">
+    <span>{{ '%+.1f'|format(t.pips) }} pips</span>
+    <span>{% if t.r is not none %}{{ '%+.2f'|format(t.r) }}R{% else %}–{% endif %}</span>
+    <span>{{ t.lot_size }} lot</span>
+    <span class="tag setup">{{ t.setup_type }}</span>
+  </div>
+  <p class="why">{{ t.reason }}</p>
+  {% if t.notes %}<p class="muted">{{ t.notes }}</p>{% endif %}
+  <div class="actions">
+    {% if t.photo %}
+      <img class="thumb" src="{{ url_for('photo', trade_id=t.id) }}" alt="Setup screenshot" loading="lazy">
+    {% endif %}
+    <a class="btn small ghost" href="{{ url_for('edit_trade', trade_id=t.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_trade', trade_id=t.id) }}" data-confirm="Delete this trade?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn small ghost danger">Delete</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<div class="card center"><p>No trades match. Tap + to add one.</p></div>
+{% endfor %}
+{% endblock %}

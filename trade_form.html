@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if trade_id else 'Add' }} trade · FX Journal{% endblock %}
+{% block content %}
+<h1>{{ 'Edit trade' if trade_id else 'Add trade' }}</h1>
+{# enctype is needed so the photo file can be uploaded #}
+<form method="post" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="two">
+    <label>Date <input type="date" name="trade_date" value="{{ v.trade_date }}" required></label>
+    <label>Pair
+      <select name="pair">{% for p in pairs %}<option {{ 'selected' if v.pair == p }}>{{ p }}</option>{% endfor %}</select>
+    </label>
+  </div>
+
+  <div class="seg">
+    <label><input type="radio" name="side" value="buy" {{ 'checked' if v.side != 'sell' }}><span class="buy">Buy</span></label>
+    <label><input type="radio" name="side" value="sell" {{ 'checked' if v.side == 'sell' }}><span class="sell">Sell</span></label>
+  </div>
+
+  <div class="two">
+    <label>Lot size <input name="lot_size" value="{{ v.lot_size }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Profit / loss ($) <input name="profit_loss" value="{{ v.profit_loss }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Entry <input name="entry" value="{{ v.entry }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Exit <input name="exit_price" value="{{ v.exit_price }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Stop loss <input name="stop_loss" value="{{ v.stop_loss }}" type="number" step="any" inputmode="decimal" required></label>
+    <label>Take profit (optional) <input name="take_profit" value="{{ v.take_profit if v.take_profit is not none }}" type="number" step="any" inputmode="decimal"></label>
+  </div>
+
+  <label>Setup type
+    <select name="setup_type">{% for s in setups %}<option {{ 'selected' if v.setup_type == s }}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Why did you take this trade?
+    <textarea name="reason" rows="3" maxlength="1000" required>{{ v.reason }}</textarea></label>
+  <label>Notes (mood, mistakes, lessons)
+    <textarea name="notes" rows="3" maxlength="2000">{{ v.notes }}</textarea></label>
+
+  <label>Setup screenshot (JPG, PNG or WEBP, max 6 MB)
+    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+  {% if photo %}
+    <label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current screenshot</label>
+  {% endif %}
+
+  <button class="btn">Save trade</button>
+</form>
+{% endblock %}

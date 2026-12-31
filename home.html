@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{# Big net profit card. "profit" / "loss" classes pick green or pink. #}
+<section class="hero {{ 'profit' if s.net > 0 else 'loss' if s.net < 0 }}">
+  <p>Net profit / loss</p>
+  <div class="big">{{ '%+.2f'|format(s.net) }}<small> USD</small></div>
+  <p>{{ s.n }} trade{{ '' if s.n == 1 else 's' }}</p>
+</section>
+
+{% if s.n == 0 %}
+  <div class="card center"><p>No trades yet. Tap the green + to log your first one.</p></div>
+{% else %}
+<div class="grid">
+  <div class="stat"><span>Win rate</span><b class="cyan">{{ s.win_rate }}%</b></div>
+  <div class="stat"><span>Profit factor</span><b class="violet">{{ s.profit_factor }}</b></div>
+  <div class="stat"><span>Total pips</span><b class="{{ 'profit' if s.pips > 0 else 'loss' if s.pips < 0 }}">{{ '%+.1f'|format(s.pips) }}</b></div>
+  <div class="stat"><span>Average R</span><b class="{{ 'profit' if s.avg_r > 0 else 'loss' if s.avg_r < 0 }}">{{ '%+.2f'|format(s.avg_r) }}R</b></div>
+</div>
+
+<div class="card">
+  <div class="row"><span class="profit">{{ s.wins }} wins</span><span class="loss">{{ s.losses }} losses</span></div>
+  <div class="bar"><i class="w" style="width:{{ s.win_pct }}%"></i><i class="l" style="width:{{ s.loss_pct }}%"></i></div>
+</div>
+
+<div class="card">
+  <div class="row"><span>Best setup</span><b class="profit">{{ s.best[0] }} ({{ '%+.2f'|format(s.best[1]) }})</b></div>
+  <div class="row"><span>Worst setup</span><b class="loss">{{ s.worst[0] }} ({{ '%+.2f'|format(s.worst[1]) }})</b></div>
+</div>
+
+{% if curve %}
+<div class="card">
+  <span class="muted">Equity curve</span>
+  <svg viewBox="0 0 300 90" class="curve" role="img" aria-label="Equity curve">
+    <polyline points="{{ curve }}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
